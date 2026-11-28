@@ -1,0 +1,87 @@
+OS Assignment 2 - Lab 5 Code Examples and Explanations
+======================================================
+
+Exercise 1: Using fork()
+------------------------
+fork() creates a new process by duplicating the calling process. After the
+call, two processes run the same code: the original (parent) and the copy
+(child).
+
+fork() returns a different value in each process: 0 in the child, the
+child's PID (> 0) in the parent, and -1 if the creation failed. The
+if / else if / else checks this value so each process prints its own
+message, and getpid() prints the PID of the process running that line.
+
+In the output, the parent has PID 5395 and the child has PID 5396. The
+order of the two lines is not fixed, because the scheduler decides which
+process runs first.
+
+
+Exercise 2: Starting Processes in the Background
+------------------------------------------------
+Adding & after a command runs it in the background, so the shell returns
+the prompt immediately instead of waiting 300 seconds.
+
+The shell prints the job number [1] and the process ID 14497. The jobs
+command lists the background jobs of the current shell; it shows job 1
+(sleep 300) in the Running state.
+
+
+Exercise 3: Stopping Processes
+------------------------------
+ps aux lists all processes on the system, and grep sleep filters the lines
+that contain "sleep". This shows that our process has PID 14497.
+
+kill 14497 sends the default signal SIGTERM, which asks the process to
+terminate. The shell confirms it with "[1]+ Terminated sleep 300".
+
+Running ps aux | grep sleep again shows that PID 14497 is gone. The
+remaining "sleep 1" lines belong to the Codespace container's own
+keep-alive loop, and the last line is the grep command itself.
+
+
+Exercise 4: Pausing and Resuming a Process
+------------------------------------------
+A new background process was started with sleep 300 &, and it got PID 20906.
+
+kill -STOP 20906 sends the signal SIGSTOP, which pauses the process without
+ending it. The process stays in memory but gets no CPU time, so jobs shows
+it as Stopped.
+
+kill -CONT 20906 sends the signal SIGCONT, which resumes the paused process
+from where it stopped. Running jobs again shows it as Running.
+
+
+Exercise 5: Role of the Linker
+------------------------------
+The program is split into two source files. file1.c defines the function
+hello(), and file2.c only declares it (void hello();) and calls it from
+main().
+
+gcc file1.c file2.c -o output_program compiles each file into an object
+file, then the linker combines them, connects the call to hello() in file2
+with its definition in file1, and produces one executable, output_program.
+Running it prints "Hello from file1!".
+
+Task: after changing the message in file1.c, running ./output_program
+still printed the old message, because the executable was built from the
+old code. After recompiling and linking again, it printed
+"Hello from the modified file1!". file2.c did not change, but its call to
+hello() now runs the new code because the linker connected it to the new
+definition.
+
+
+Exercise 6: Role of the Loader
+------------------------------
+We compiled simple_program.c and ran it, and it printed
+"This is a simple program."
+
+The loader is the part of the OS that loads the program into memory,
+together with the libraries it needs, and then starts running it.
+
+ldd shows the shared libraries the program uses:
+- linux-vdso.so.1: a small library from the kernel that makes some
+  system calls faster.
+- libc.so.6: the standard C library, which has printf().
+- ld-linux-x86-64.so.2: the dynamic loader that loads the libraries
+  above when the program starts.
